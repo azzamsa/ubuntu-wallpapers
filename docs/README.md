@@ -17,7 +17,7 @@ Curate the wallpapers.
 ```bash
 $ git clone git@github.com:azzamsa/ubuntu-wallpapers.git
 $ cd ubuntu-wallpapers
-$ mise run  # or copy the mise recipe into your terminal
+$ mise run curate  # or copy the mise recipe into your terminal
 ```
 
 ## Help, There’s a New Release!
@@ -44,7 +44,7 @@ Add new entry to `src/releases.noun` based on data in https://www.releases.ubunt
 Then, run.
 
 ```bash
-mise run
+mise run curate
 ```
 
 Now, check duplicate images using the guide below.
@@ -67,7 +67,7 @@ Example:
 
 ```bash
 $ mise run clean
-$ mise run
+$ mise run curate
 
 $ git status
 ```

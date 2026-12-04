@@ -5,10 +5,7 @@ actionlint = "latest"
 zizmor = "latest"
 shellcheck = "latest"
 "cargo:nu-lint" = "latest"
-
-[tasks.default]
-hide = true
-run = ["mise run curate"]
+pinact = "latest"
 
 [tasks.setup]
 hide = true
@@ -26,53 +23,40 @@ hide = true
 description = "Clean target output"
 run = "rm -rf curated"
 
-[tasks.qc]
-description = "Fix before check"
-depends = ["fix", "qq"]
-
-[tasks.qqq]
-description = "Exhaustive quality check"
-depends = ["qa", "meta"]
-
-[tasks.qq]
-description = "Quality check"
-depends = ["qa"]
-
-[tasks.qa]
-description = "Quick quality check"
-depends = ["fmt-check", "lint"]
-
-[tasks.fix]
-description = "Enforce rules"
-depends = ["fmt", "lint"]
-
 [tasks.curate]
 description = "Curate"
 depends = ["fmt", "lint"]
 run = "SOURCE=~/labs/forks/ubuntu-wallpapers-upstream nu src/curate.nu"
+
+[tasks.audit]
+description = "Exhaustive quality check"
+depends = ["check", "meta"]
+
+[tasks.check]
+description = "Quick quality check"
+depends = ["fmt", "lint:*"]
+
+[tasks.ci]
+hide = true
+description = "Quality check"
+depends = ["lint"]
 
 [tasks.fmt]
 hide = true
 description = "Format"
 run = ["dprint fmt"]
 
-[tasks.fmt-check]
-hide = true
-description = "Check formatting"
-run = ["dprint check"]
-
 [tasks.lint]
 hide = true
 description = "Lint"
-depends = ["fmt-check", "lint-shell", "lint-nu"]
-run = "typos"
+run = ["dprint check", "typos"]
 
-[tasks.lint-shell]
+[tasks."lint:shell"]
 hide = true
 description = "Lint shell scripts"
 run = ["grep -lE '^#!.*(bash|sh)$' .mise/tasks/* | xargs -r shellcheck"]
 
-[tasks.lint-nu]
+[tasks."lint:nu"]
 hide = true
 description = "Lint Nushell code"
 run = "nu-lint src/"
@@ -92,7 +76,11 @@ run = "dprint config update"
 [tasks.meta]
 hide = true
 description = "Dependency analysis"
-run = ["pnpx actions-up", "actionlint", "zizmor .github/workflows/*"]
+run = [
+  "pinact run",
+  "actionlint",
+  "zizmor .github/workflows/*",
+]
 
 [tasks.package] # CI
 hide = true
