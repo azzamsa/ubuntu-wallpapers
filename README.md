@@ -38,6 +38,7 @@ So, I gathered them all here, organized by release, and made previews available.
 
 See [Getting Started](docs/README.md) guide.
 
-## Credits
+## License
 
-- [Ubuntu wallpapers package](https://code.launchpad.net/ubuntu/+source/ubuntu-wallpapers)
+The wallpapers are licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+See [curated/COPYING](curated/COPYING) for the license and [curated/AUTHORS](curated/AUTHORS) for the artists.
