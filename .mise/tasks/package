@@ -1,34 +1,61 @@
-#!/usr/bin/env bash
-#
-# Build a release tarball.
-#
-# - Stages the contents of ./curated/ into /tmp/package/<name>-<version>/
-# - Creates a gzipped tarball of that directory
-# - Emits the resulting filename and path as GitHub Actions outputs
+#!/usr/bin/env python3
+# MISE description="Build a release tarball"
+# MISE hide=true
+"""Build a release tarball.
 
-set -euo pipefail
+- Archives the contents of ./curated/ as <name>-<version>/
+- Writes the tarball to /tmp/package/<name>-<version>.tar.gz
+- Emits the resulting filename and path as GitHub Actions outputs (when run in CI)
 
-# Validate required inputs up front.
-: "${REPO_NAME:?REPO_NAME is required}"
-: "${RELEASE_VERSION:?RELEASE_VERSION is required}"
+Inputs come from the environment: REPO_NAME and RELEASE_VERSION.
 
-# Derive archive naming.
-PKG_BASENAME="${REPO_NAME}-${RELEASE_VERSION}"
-PKG_NAME="${PKG_BASENAME}.tar.gz"
+Examples:
+    REPO_NAME=ubuntu-wallpapers RELEASE_VERSION=v0.1.2 mise run package
 
-# Staging directory — /tmp.
-PKG_STAGING="/tmp/package"
-ARCHIVE_DIR="${PKG_STAGING}/${PKG_BASENAME}"
-mkdir -p "${ARCHIVE_DIR}"
+"""
 
-# Copy only the curated wallpapers.
-rsync -a curated/ "${ARCHIVE_DIR}/"
+import os
+import sys
+import tarfile
+from pathlib import Path
 
-# Compress the archive.
-tar -czf "${PKG_STAGING}/${PKG_NAME}" -C "${PKG_STAGING}" "${PKG_BASENAME}"
+PKG_STAGING = Path("/tmp/package")  # noqa: S108 - fixed path shared with later CI steps
+CURATED = Path("curated")
 
-# Expose outputs to later workflow steps.
-{
-  echo "PKG_NAME=${PKG_NAME}"
-  echo "PKG_PATH=${PKG_STAGING}/${PKG_NAME}"
-} >> "${GITHUB_OUTPUT}"
+
+def main() -> None:
+    """Build the tarball and report where it is."""
+    repo_name = require_env("REPO_NAME")
+    version = require_env("RELEASE_VERSION")
+
+    pkg_basename = f"{repo_name}-{version}"
+    pkg_name = f"{pkg_basename}.tar.gz"
+    pkg_path = PKG_STAGING / pkg_name
+
+    PKG_STAGING.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(pkg_path, "w:gz") as tar:
+        # Ship only the curated wallpapers.
+        tar.add(CURATED, arcname=pkg_basename)
+
+    write_github_outputs({"PKG_NAME": pkg_name, "PKG_PATH": str(pkg_path)})
+
+
+def require_env(name: str) -> str:
+    """Return an environment variable, or exit if it is unset or empty."""
+    value = os.environ.get(name)
+    if not value:
+        sys.exit(f"{name} is required")
+    return value
+
+
+def write_github_outputs(outputs: dict[str, str]) -> None:
+    """Expose outputs to later workflow steps when running under GitHub Actions."""
+    github_output = os.environ.get("GITHUB_OUTPUT")
+    if not github_output:
+        return
+    with Path(github_output).open("a") as f:
+        f.writelines(f"{key}={value}\n" for key, value in outputs.items())
+
+
+if __name__ == "__main__":
+    main()

@@ -1,90 +1,58 @@
 [tools]
 typos = "latest"
-dprint = "latest"
 actionlint = "latest"
 zizmor = "latest"
+pinact = "latest"
 shellcheck = "latest"
+shfmt = "latest"
 ruff = "latest"
 ty = "latest"
-pinact = "latest"
 
 [tasks.setup]
 hide = true
-confirm = 'Are you sure?'
 description = "Setup the project"
 depends = ["hooks"]
 
-[tasks.hooks]
+[tasks.check]
+# Run the linter, then run tests.
+description = "Enforce rules"
+depends = "lint:*"
+
+[tasks.lint]
+# Minimal, fast feedback checks.
 hide = true
-description = "Setup Git hooks"
-run = "mise run hooks"
+description = "Lint"
+depends = "lint:*"
+run = "typos"
+
+[tasks.curate]
+description = "Curate wallpapers from the upstream source tree"
+depends = "lint"
+run = "python3 src/curate.py"
+env = { SOURCE = "~/labs/forks/ubuntu-wallpapers-upstream" }
 
 [tasks.clean]
 hide = true
 description = "Clean target output"
 run = "rm -rf curated"
 
-[tasks.curate]
-description = "Curate"
-depends = ["fmt", "lint"]
-run = "SOURCE=~/labs/forks/ubuntu-wallpapers-upstream python3 src/curate.py"
-
-[tasks.audit]
-description = "Exhaustive quality check"
-depends = ["check", "meta"]
-
-[tasks.check]
-description = "Quick quality check"
-depends = ["fmt", "lint:*"]
-
-[tasks.ci]
-hide = true
-description = "Quality check"
-depends = ["lint"]
-
-[tasks.fmt]
-hide = true
-description = "Format"
-run = ["dprint fmt", "ruff format src/"]
-
-[tasks.lint]
-hide = true
-description = "Lint"
-run = ["dprint check", "typos"]
-
-[tasks."lint:shell"]
-hide = true
-description = "Lint shell scripts"
-run = ["grep -lE '^#!.*(bash|sh)$' .mise/tasks/* | xargs -r shellcheck"]
-
-[tasks."lint:py"]
-hide = true
-description = "Lint and type-check Python code"
-run = ["ruff format --check src/", "ruff check src/", "ty check src/"]
-
-[tasks.release]
-hide = true
-confirm = 'Have you run `qqq`?'
-description = "Create a new release"
-depends = ["qqq"]
-run = "./release {{arg(name='version')}}"
-
 [tasks.up]
 hide = true
 description = "Upgrade dependencies"
-run = "dprint config update"
-
-[tasks.meta]
-hide = true
-description = "Dependency analysis"
 run = [
-  "pinact run",
-  "actionlint",
-  "zizmor .github/workflows/*",
+    # Dependencies
+    "pinact run --update",
 ]
 
-[tasks.package] # CI
-hide = true
-description = "Create release tarball"
-run = "mise run package"
-env = { REPO_NAME = "ubuntu-wallpapers" }
+[tasks.audit]
+# Extras, deep, thorough checks. Should be run locally.
+description = "Exhaustive quality check"
+depends = "check"
+interactive = true
+run = [
+    # Dependencies
+    "pinact run --check",
+    # GitHub CI
+    "actionlint",
+    "zizmor .github/workflows/*",
+]

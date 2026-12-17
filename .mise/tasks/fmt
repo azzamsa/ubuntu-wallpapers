@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Format"
+#MISE hide=true
+set -euo pipefail
+
+# Add new Python scripts here, and in .mise/tasks/lint/python.
+python_scripts=(
+    src/curate.py
+    .mise/tasks/github-release
+    .mise/tasks/package
+    .mise/tasks/release
+)
+
+for script in "${python_scripts[@]}"; do
+    ruff format --quiet "$script"
+done

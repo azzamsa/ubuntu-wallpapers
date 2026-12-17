@@ -17,6 +17,10 @@ ignore = [
   "S314",   # parsing trusted, local upstream XML
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# Task scripts shell out to tools on PATH (git, gh, mise) with fixed arguments.
+".mise/tasks/*" = ["S603", "S607"]
+
 [tool.ty.environment]
 python-version = "3.12"
 

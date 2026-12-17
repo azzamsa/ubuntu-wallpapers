@@ -3,6 +3,7 @@ owner = "azzamsa"
 repo = "ubuntu-wallpapers"
 
 [changelog]
+output = "CHANGELOG.md"
 header = """
 # Changelog
 
@@ -91,14 +92,14 @@ commit_preprocessors = [
 # Assigns commits to groups.
 # Optionally sets the commit's scope and can decide to exclude commits from further processing.
 commit_parsers = [
-  { message = "^feat", group = "<!-- 0 -->⛰️  Features" },
-  { message = "^fix", group = "<!-- 1 -->🐛 Bug Fixes" },
-  { message = "^doc", group = "<!-- 3 -->📚 Documentation" },
-  { message = "^perf", group = "<!-- 4 -->⚡ Performance" },
-  { message = "^refactor", group = "<!-- 2 -->🚜 Refactor" },
-  { message = "^style", group = "<!-- 5 -->🎨 Styling" },
-  { message = "^test", group = "<!-- 6 -->🧪 Testing" },
-  { message = "^chore|^ci|^build", group = "<!-- 7 -->⚙️  Miscellaneous Tasks" },
+  { message = "^feat", group = "<!-- 0 --> Features" },
+  { message = "^fix", group = "<!-- 1 --> Bug Fixes" },
+  { message = "^doc", group = "<!-- 3 --> Documentation" },
+  { message = "^perf", group = "<!-- 4 --> Performance" },
+  { message = "^refactor", group = "<!-- 2 --> Refactor" },
+  { message = "^style", group = "<!-- 5 --> Styling" },
+  { message = "^test", group = "<!-- 6 --> Testing" },
+  { message = "^chore|^ci|^build", group = "<!-- 7 --> Miscellaneous Tasks" },
 ]
 # Prevent commits that are breaking from being excluded by commit parsers.
 protect_breaking_commits = false

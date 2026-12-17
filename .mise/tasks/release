@@ -1,34 +1,71 @@
-#!/usr/bin/env nu
-#MISE description="Create a release with the given tag"
+#!/usr/bin/env python3
+# MISE description="Create a release"
+# MISE hide=true
+# MISE confirm="Ready to ship?"
+# MISE depends=["check"]
+# USAGE arg "<tag>" help="Release tag, e.g. v0.1.2"
+"""Create a release.
 
-def main [tag: string] {
-    # Validate tag
-    if ($tag | str trim) == "" {
-        error make { msg: "Error: tag must not be empty" }
-    }
+- Regenerates CHANGELOG.md
+- Commits everything as the release commit
+- Creates a signed, annotated tag (requires a GPG key)
 
-    # Check for dirty working tree (covers untracked, modified, and staged files)
-    let dirty = (git status --porcelain | str trim)
-    if $dirty != "" {
-        error make { msg: "Error: Working tree is dirty. Stash or commit changes first." }
-    }
+Examples:
+  mise run release v0.1.2
 
-    # Update the changelog
-    print "Updating the changelog"
-    git-cliff --config .cliff.toml --tag $tag --output CHANGELOG.md
+"""
 
-    # Format the newly created changelog file
-    mise fmt
+import argparse
+import subprocess
+import sys
 
-    # Write the new version to a file 'version'
-    $tag | save --force version
 
-    # Commit a release
-    git add --all
-    git commit --message $tag
-    git show
+def main() -> None:
+    """Cut the release."""
+    tag = parse_args().tag.strip()
+    if not tag:
+        sys.exit("Error: tag must not be empty")
+    print(f"Releasing {tag}")  # noqa: T201
 
-    # Sign and annotate the tag (requires GPG key to be available)
-    git tag --sign --annotate $tag --message "For details, see the CHANGELOG.md"
-    git tag --verify $tag
-}
+    if git("status", "--porcelain"):
+        sys.exit("Error: working tree is dirty")
+
+    try:
+        # Update and format the changelog.
+        run("git-cliff", "--config", ".cliff.toml", "--tag", tag, "--output", "CHANGELOG.md")
+        run("mise", "run", "fmt")
+
+        # Commit the release.
+        run("git", "add", "--all")
+        run("git", "commit", "--message", tag)
+        run("git", "show")
+
+        # Sign and annotate the tag.
+        run(
+            "git", "tag", "--sign", "--annotate", tag,
+            "--message", "For details, see the CHANGELOG.md",
+        )  # fmt: skip
+        run("git", "tag", "--verify", tag)
+    except subprocess.CalledProcessError as e:
+        sys.exit(e.returncode)
+
+
+def parse_args() -> argparse.Namespace:
+    """Parse command-line arguments."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("tag", help="release tag, e.g. v0.1.2")
+    return parser.parse_args()
+
+
+def git(*args: str) -> str:
+    """Run git and return its stripped output."""
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def run(*cmd: str) -> None:
+    """Run a command, streaming its output; raise if it fails."""
+    subprocess.run(cmd, check=True)
+
+
+if __name__ == "__main__":
+    main()
