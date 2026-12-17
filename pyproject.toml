@@ -1,0 +1,25 @@
+[project]
+name = "ubuntu-wallpapers"
+version = "0.0.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "D203",   # conflicts with D211
+  "D213",   # conflicts with D212
+  "COM812", # conflicts with the formatter
+  "CPY001", # no per-file copyright headers
+  "S314",   # parsing trusted, local upstream XML
+]
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.ty.rules]
+# treat every diagnostic as an error
+all = "error"

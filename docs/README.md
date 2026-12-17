@@ -29,16 +29,17 @@ $ cd ubuntu-wallpapers-upstream
 $ git pull --rebase origin ubuntu/devel
 ```
 
-Add new entry to `src/releases.noun` based on data in https://www.releases.ubuntu.com.
+Add new entry to `src/releases.toml` based on data in https://www.releases.ubuntu.com.
 
 ```
 [DIR] resolute/               2026-04-23 15:50    -   Ubuntu 26.04 LTS (Resolute Raccoon)
 ```
 
-```diff
-    {codename: "questing", version: "25.10", release_date: "2025-10-09"}
-+   {codename: "resolute", version: "26.04", release_date: "2026-04-23"}
-]
+```toml
+[[releases]]
+codename = "resolute"
+version = "26.04"
+release_date = 2026-04-23
 ```
 
 Then, run.
@@ -54,13 +55,17 @@ Now, check duplicate images using the guide below.
 To prevent duplicate wallpapers from being included:
 
 1. Run [czkawka](https://github.com/qarmin/czkawka) to scan for duplicate images in `curated`.
-2. If duplicates are found, add their filenames to the `duplicate` field in `release.ron`.
+2. If duplicates are found, add their filenames to the `duplicates` field in `src/releases.toml`.
 
 Example:
 
-```nu
+```toml
 # `Aeg_by_Tauno_Erik.jpg` already in `maverick` release
-{codename: "natty",    version: "11.04", release_date: "2011-04-28", duplicates: ["Aeg_by_Tauno_Erik.jpg"]}
+[[releases]]
+codename = "natty"
+version = "11.04"
+release_date = 2011-04-28
+duplicates = ["Aeg_by_Tauno_Erik.jpg"]
 ```
 
 ## How To Make Sure Your Code Works?

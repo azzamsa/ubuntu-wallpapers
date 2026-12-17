@@ -4,7 +4,8 @@ dprint = "latest"
 actionlint = "latest"
 zizmor = "latest"
 shellcheck = "latest"
-"cargo:nu-lint" = "latest"
+ruff = "latest"
+ty = "latest"
 pinact = "latest"
 
 [tasks.setup]
@@ -26,7 +27,7 @@ run = "rm -rf curated"
 [tasks.curate]
 description = "Curate"
 depends = ["fmt", "lint"]
-run = "SOURCE=~/labs/forks/ubuntu-wallpapers-upstream nu src/curate.nu"
+run = "SOURCE=~/labs/forks/ubuntu-wallpapers-upstream python3 src/curate.py"
 
 [tasks.audit]
 description = "Exhaustive quality check"
@@ -44,7 +45,7 @@ depends = ["lint"]
 [tasks.fmt]
 hide = true
 description = "Format"
-run = ["dprint fmt"]
+run = ["dprint fmt", "ruff format src/"]
 
 [tasks.lint]
 hide = true
@@ -56,10 +57,10 @@ hide = true
 description = "Lint shell scripts"
 run = ["grep -lE '^#!.*(bash|sh)$' .mise/tasks/* | xargs -r shellcheck"]
 
-[tasks."lint:nu"]
+[tasks."lint:py"]
 hide = true
-description = "Lint Nushell code"
-run = "nu-lint src/"
+description = "Lint and type-check Python code"
+run = ["ruff format --check src/", "ruff check src/", "ty check src/"]
 
 [tasks.release]
 hide = true
