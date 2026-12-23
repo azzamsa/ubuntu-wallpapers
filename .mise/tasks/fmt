@@ -5,12 +5,25 @@ set -euo pipefail
 
 # Add new Python scripts here, and in .mise/tasks/lint/python.
 python_scripts=(
-    src/curate.py
-    .mise/tasks/github-release
-    .mise/tasks/package
-    .mise/tasks/release
+  src/curate.py
+  .mise/tasks/github-release
+  .mise/tasks/package
 )
 
 for script in "${python_scripts[@]}"; do
-    ruff format --quiet "$script"
+  ruff format --quiet "$script"
+done
+
+# Add new shell scripts here, and in .mise/tasks/lint/shell.
+shell_scripts=(
+  .hooks/pre-commit
+  .mise/tasks/fmt
+  .mise/tasks/hooks
+  .mise/tasks/lint/python
+  .mise/tasks/lint/shell
+  .mise/tasks/release
+)
+
+for script in "${shell_scripts[@]}"; do
+  shfmt --write "$script"
 done
